@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: knote
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: knote
+  template:
+    metadata:
+      labels:
+        app: knote
+    spec:
+      containers:
+        - name: knote
+          image: jrincon709/knote:2.0.0
+          ports:
+            - containerPort: 8080   # tu app corre en 8080
+          env:
+            - name: MONGO_URL
+              value: mongodb://mongo:27017/dev
+            - name: KNOTE_MINIO_HOST
+              value: minio
+            - name: KNOTE_MINIO_BUCKET
+              value: image-storage
+            - name: KNOTE_MINIO_ACCESS_KEY
+              value: mykey
+            - name: KNOTE_MINIO_SECRET_KEY
+              value: mysecret
+            - name: KNOTE_MINIO_USE_SSL
+              value: "false"
+            - name: KNOTE_MINIO_RECONNECT_ENABLED
+              value: "true"
+          imagePullPolicy: Always
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: knote
+spec:
+  selector:
+    app: knote
+  ports:
+    - port: 80          # puerto externo
+      targetPort: 8080  # puerto del contenedor
+  type: LoadBalancer
